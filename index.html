@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MegaProb - Analisador</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #202124; color: white; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .card { background: #303134; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); width: 100%; max-width: 400px; }
+        h2 { color: #8ab4f8; text-align: center; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border-radius: 5px; border: none; box-sizing: border-box; }
+        button { width: 100%; padding: 15px; background: #34a853; border: none; color: white; font-weight: bold; border-radius: 5px; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #2d8e47; }
+        .result { margin-top: 20px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .ball { width: 40px; height: 40px; background: #fbbc04; color: #202124; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>MegaProb Analisador</h2>
+    <p>Insira os números dos últimos 3 sorteios (separados por espaço):</p>
+    
+    <input type="text" id="s1" placeholder="Sorteio 1 (ex: 05 12 24 33 45 60)">
+    <input type="text" id="s2" placeholder="Sorteio 2">
+    <input type="text" id="s3" placeholder="Sorteio 3">
+    
+    <button onclick="gerarPalpite()">Calcular Probabilidades</button>
+
+    <div class="result" id="resultado">
+        </div>
+</div>
+
+<script>
+    function gerarPalpite() {
+        const inputs = [document.getElementById('s1').value, document.getElementById('s2').value, document.getElementById('s3').value];
+        let frequencia = {};
+        
+        // Mapeia a frequência dos números digitados
+        inputs.forEach(input => {
+            let numeros = input.split(' ');
+            numeros.forEach(n => {
+                let num = parseInt(n);
+                if(num >= 1 && num <= 60) {
+                    frequencia[num] = (frequencia[num] || 0) + 1;
+                }
+            });
+        });
+
+        let pool = [];
+        // Cria um "pool" de números onde os que saíram nos últimos 3 jogos têm mais chance
+        for (let i = 1; i <= 60; i++) {
+            pool.push(i); // Chance base
+            if (frequencia[i]) {
+                for(let j = 0; j < frequencia[i] * 2; j++) pool.push(i); // Aumenta o peso
+            }
+        }
+
+        // Seleciona 6 números únicos
+        let palpite = new Set();
+        while(palpite.size < 6) {
+            let index = Math.floor(Math.random() * pool.length);
+            palpite.add(pool[index]);
+        }
+
+        exibirResultado(Array.from(palpite).sort((a, b) => a - b));
+    }
+
+    function exibirResultado(numeros) {
+        const container = document.getElementById('resultado');
+        container.innerHTML = '';
+        numeros.forEach(n => {
+            const ball = document.createElement('div');
+            ball.className = 'ball';
+            ball.innerText = n < 10 ? '0' + n : n;
+            container.appendChild(ball);
+        });
+    }
+</script>
+
+</body>
+</html>
